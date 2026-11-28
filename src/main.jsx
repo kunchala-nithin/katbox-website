@@ -42,8 +42,11 @@ import downloadSplash from './assets/download.png';
 const googlePlayUrl =
   'https://play.google.com/store/apps/details?id=com.katbox.app';
 
-const apkUrl =
-  'https://github.com/kunchala-nithin/katbox-app/releases/download/v1.0.0/application-6c536503-2cb2-4b5d-af4e-b8784a6c3cdb.apk';
+const chefApkUrl =
+  'https://github.com/kunchala-nithin/katbox-app/releases/download/v1.0.0/application-3efe75d4-a1dc-45ce-a712-d2ec41859f76.apk';
+
+const customerApkUrl =
+  'https://github.com/kunchala-nithin/katbox-app/releases/download/v1.0.0/application-91851dda-3cfd-4a99-ab50-2058fc34609c.apk';
 
 const PLAY_STORE_LIVE = false;
 
@@ -878,7 +881,12 @@ function ModalShell({ open, onClose, children, labelledBy }) {
 /* =========================
    Download Confirmation Modal
 ========================= */
-function DownloadModal({ open, onCancel, onConfirm }) {
+function DownloadModal({
+  open,
+  onCancel,
+  onChefDownload,
+  onCustomerDownload,
+}) {
   return (
     <ModalShell
       open={open}
@@ -903,8 +911,7 @@ function DownloadModal({ open, onCancel, onConfirm }) {
       </h3>
 
       <p className="dl-modal-text">
-        You’re about to download the Katbox Android APK
-        directly to your device. Continue?
+        Choose the Katbox app you want to download to your Android device.
       </p>
 
       <div className="dl-modal-meta">
@@ -917,20 +924,29 @@ function DownloadModal({ open, onCancel, onConfirm }) {
       <div className="dl-modal-actions">
         <button
           type="button"
-          className="dl-modal-btn dl-modal-cancel"
-          onClick={onCancel}
+          className="dl-modal-btn dl-modal-confirm"
+          onClick={onChefDownload}
+          autoFocus
         >
-          Cancel
+          Download Chef App
+          <span aria-hidden="true">→</span>
         </button>
 
         <button
           type="button"
           className="dl-modal-btn dl-modal-confirm"
-          onClick={onConfirm}
-          autoFocus
+          onClick={onCustomerDownload}
         >
-          OK, Download
+          Download Customer App
           <span aria-hidden="true">→</span>
+        </button>
+
+        <button
+          type="button"
+          className="dl-modal-btn dl-modal-cancel"
+          onClick={onCancel}
+        >
+          Cancel
         </button>
       </div>
     </ModalShell>
@@ -1950,7 +1966,7 @@ function HomePage() {
     setShowDownloadModal(false);
   };
 
-  const confirmDownload = () => {
+  const downloadApk = (apkUrl, fileName) => {
     setShowDownloadModal(false);
 
     if (!apkUrl || apkUrl.includes('yourdomain')) {
@@ -1960,12 +1976,20 @@ function HomePage() {
 
     const link = document.createElement('a');
     link.href = apkUrl;
-    link.setAttribute('download', 'katbox.apk');
+    link.setAttribute('download', fileName);
     link.setAttribute('rel', 'noopener noreferrer');
     link.style.display = 'none';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+  };
+
+  const downloadChefApp = () => {
+    downloadApk(chefApkUrl, 'katbox-chef-app.apk');
+  };
+
+  const downloadCustomerApp = () => {
+    downloadApk(customerApkUrl, 'katbox-customer-app.apk');
   };
 
   const handlePlayStore = (e) => {
@@ -2972,7 +2996,8 @@ function HomePage() {
       <DownloadModal
         open={showDownloadModal}
         onCancel={closeDownloadModal}
-        onConfirm={confirmDownload}
+        onChefDownload={downloadChefApp}
+        onCustomerDownload={downloadCustomerApp}
       />
 
       <ComingSoonModal
